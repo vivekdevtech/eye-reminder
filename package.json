@@ -1,0 +1,29 @@
+{
+  "name": "eye-reminder",
+  "version": "1.0.0",
+  "description": "20-20-20 eye break reminder - system tray + global hotkey + fullscreen overlay",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "com.vivek.eyereminder",
+    "productName": "Operation 20-20-20",
+    "win": {
+      "target": "portable",
+      "icon": "icon.png"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "overlay.html",
+      "icon.png",
+      "package.json"
+    ]
+  }
+}

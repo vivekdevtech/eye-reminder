@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: radial-gradient(ellipse at center, #0d1f12 0%, #060a08 100%);
+    color: #c8f5d0;
+    font-family: 'Consolas', 'Courier New', monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    user-select: none;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .hud-corner {
+    position: fixed;
+    width: 60px;
+    height: 60px;
+    border-color: #4ecdc4;
+    opacity: 0.6;
+  }
+  .tl { top: 30px; left: 30px; border-top: 3px solid; border-left: 3px solid; }
+  .tr { top: 30px; right: 30px; border-top: 3px solid; border-right: 3px solid; }
+  .bl { bottom: 30px; left: 30px; border-bottom: 3px solid; border-left: 3px solid; }
+  .br { bottom: 30px; right: 30px; border-bottom: 3px solid; border-right: 3px solid; }
+
+  .topbar {
+    position: fixed;
+    top: 20px;
+    width: 100%;
+    text-align: center;
+    font-size: 14px;
+    letter-spacing: 4px;
+    color: #4ecdc4;
+    opacity: 0.8;
+  }
+
+  .mission-title {
+    font-size: 42px;
+    font-weight: bold;
+    letter-spacing: 6px;
+    color: #e6e6e6;
+    text-shadow: 0 0 12px rgba(78,205,196,0.5);
+    margin-bottom: 6px;
+  }
+  .mission-sub {
+    font-size: 16px;
+    color: #88a892;
+    letter-spacing: 3px;
+    margin-bottom: 40px;
+  }
+
+  .objective {
+    font-size: 22px;
+    color: #c8f5d0;
+    margin-bottom: 30px;
+    letter-spacing: 2px;
+  }
+  .objective .icon { color: #4ecdc4; }
+
+  .timer {
+    font-size: 96px;
+    font-weight: bold;
+    color: #4ecdc4;
+    text-shadow: 0 0 25px rgba(78,205,196,0.6);
+    letter-spacing: 4px;
+  }
+
+  .statusline {
+    margin-top: 20px;
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: #6b8f76;
+  }
+
+  .hint {
+    position: fixed;
+    bottom: 50px;
+    font-size: 13px;
+    color: #4a5f4e;
+    letter-spacing: 2px;
+  }
+
+  .kia-screen {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .kia-title {
+    font-size: 56px;
+    font-weight: bold;
+    color: #ff4f4f;
+    letter-spacing: 8px;
+    text-shadow: 0 0 20px rgba(255,79,79,0.6);
+    margin-bottom: 20px;
+  }
+  .kia-sub {
+    font-size: 18px;
+    color: #c8a8a8;
+    letter-spacing: 2px;
+    margin-bottom: 50px;
+  }
+  .f-key {
+    width: 90px;
+    height: 90px;
+    border: 3px solid #e6e6e6;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 48px;
+    font-weight: bold;
+    color: #e6e6e6;
+    margin-bottom: 25px;
+    animation: pulse 1.2s infinite;
+    box-shadow: 0 0 25px rgba(230,230,230,0.3);
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.08); opacity: 0.7; }
+  }
+  .respect-text {
+    font-size: 15px;
+    letter-spacing: 3px;
+    color: #88a892;
+  }
+</style>
+</head>
+<body>
+  <div class="hud-corner tl"></div>
+  <div class="hud-corner tr"></div>
+  <div class="hud-corner bl"></div>
+  <div class="hud-corner br"></div>
+  <div class="topbar">OPERATION 20-20-20 :: FIELD AGENT DEPLOYED</div>
+
+  <div id="mainScreen">
+    <div class="mission-title">EYE BREAK PROTOCOL</div>
+    <div class="mission-sub">MANDATORY VISUAL RECON</div>
+    <div class="objective"><span class="icon">&#9678;</span> OBJECTIVE: FOCUS ON A TARGET 20 FEET AWAY</div>
+    <div class="timer" id="count">GET READY</div>
+    <div class="statusline" id="statusline">PREPARING AGENT...</div>
+  </div>
+
+  <div class="kia-screen" id="kiaScreen">
+    <div class="kia-title">AGENT DOWN</div>
+    <div class="kia-sub">SURVIVED 20 SECONDS ON THE FIELD</div>
+    <div class="f-key">F</div>
+    <div class="respect-text">PRESS F TO PAY RESPECTS</div>
+  </div>
+
+  <div class="hint">ESC = SKIP MISSION EARLY</div>
+
+  <script>
+    const mainScreen = document.getElementById('mainScreen');
+    const kiaScreen = document.getElementById('kiaScreen');
+    const countEl = document.getElementById('count');
+    const statusEl = document.getElementById('statusline');
+    let awaitingRespect = false;
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !awaitingRespect) {
+        window.eyeReminder.notifyDone();
+      }
+      if ((e.key === 'f' || e.key === 'F') && awaitingRespect) {
+        window.eyeReminder.notifyDone();
+      }
+    });
+
+    function showKiaScreen() {
+      mainScreen.style.display = 'none';
+      kiaScreen.style.display = 'flex';
+      awaitingRespect = true;
+    }
+
+    window.eyeReminder.onStartCountdown(({ noticeDelay, lookDuration }) => {
+      statusEl.textContent = 'PREPARING AGENT...';
+
+      setTimeout(() => {
+        let remaining = lookDuration;
+        countEl.textContent = remaining;
+        statusEl.textContent = 'AGENT ON ACTIVE DUTY';
+
+        const interval = setInterval(() => {
+          remaining -= 1;
+          if (remaining <= 0) {
+            clearInterval(interval);
+            showKiaScreen();
+            return;
+          }
+          countEl.textContent = remaining;
+          if (remaining <= 5) {
+            statusEl.textContent = 'CRITICAL - HOLD THE LINE';
+          }
+        }, 1000);
+      }, noticeDelay * 1000);
+    });
+  </script>
+</body>
+</html>
